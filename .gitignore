@@ -1,0 +1,11 @@
+# kernel module build output
+module/*.o
+module/*.ko
+module/*.mod
+module/*.mod.c
+module/*.mod.o
+module/.*.cmd
+module/.tmp_versions/
+module/Module.symvers
+module/modules.order
+module/modules.builtin

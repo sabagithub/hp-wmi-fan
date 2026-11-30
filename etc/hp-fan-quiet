@@ -1,0 +1,47 @@
+# Configuration for hp-fan-quiet. Sourced by /usr/local/sbin/hp-fan-quiet.
+# Every value here is the built-in default; uncomment and change what you need.
+# After editing: systemctl restart hp-fan-quiet
+
+# The drive whose link has to be kept in use. Matched as a substring of the ATA
+# model string. The list below is the Samsung family that is known to trigger
+# the firmware behaviour: MZ-HPV / MZ-HPU are SM951, MZ-VPM / MZ-VPV are XP941.
+# If your trigger card reports a different model, add it here, or name the
+# device explicitly with TRIGGER_DEV and leave TRIGGER_MODELS alone.
+TRIGGER_MODELS="MZHPV MZHPU MZVPV MZVPM"
+
+# Explicit device path instead of model matching, e.g. TRIGGER_DEV=/dev/sdb
+TRIGGER_DEV=""
+
+# Steady-state: how often to query the drive, and how often to query it while
+# the fan is still high (the "prime" phase, until it drops below PRIME_TARGET_RPM).
+#
+# Keep POLL_INTERVAL short. Once the drive-side queries stop, the firmware starts
+# drifting its fan target back up again within about twenty seconds, and the fan
+# climbs in steps you can hear. Measured on an EliteDesk 800 G6 Desktop Mini with
+# an SM951: 10 s and 15 s hold the fan flat near 1520 RPM, 18 s already drifts to
+# 1850, and 30 s or more climbs all the way back to the pinned target.
+# The query itself is a read-only ATA "check power mode" command - no IO, no
+# spin-up, nothing written - so a short interval costs the drive nothing.
+POLL_INTERVAL=10
+PRIME_INTERVAL=5
+PRIME_TARGET_RPM=1700
+
+# Stop holding when the CPU package is this warm; resume once it is back under
+# TEMP_RESUME. These are the hard limits: heat always wins over quiet.
+TEMP_RELEASE=55
+TEMP_RESUME=45
+
+# Stop holding while the machine is actually working, so the fan rises with the
+# work. LOAD_STOP_CPU is the percent of all cores that counts as busy, held for
+# LOAD_STOP_SECS; it resumes after LOAD_RESUME_SECS under LOAD_RESUME_CPU.
+LOAD_STOP_CPU=50
+LOAD_STOP_SECS=10
+LOAD_RESUME_CPU=10
+LOAD_RESUME_SECS=180
+
+# How often the daemon writes a one-line status to the journal (0 logs only the
+# state changes), and where to read the tachometer. TACH only exists when the
+# hp_wmi_fan module is loaded; without it the daemon still works but cannot see
+# the fan speed.
+STATUS_INTERVAL=300
+TACH=/sys/kernel/debug/hp_wmi_fan/state

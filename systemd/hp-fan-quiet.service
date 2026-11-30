@@ -1,0 +1,22 @@
+[Unit]
+Description=Keep the fan target of an HP desktop in its normal band
+Documentation=file:/usr/share/doc/hp-fan-quiet/README.md
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/hp-fan-quiet
+Restart=always
+RestartSec=15
+# Lowest priority: this daemon does almost nothing and must never compete with
+# the work the machine is doing.
+Nice=19
+NoNewPrivileges=yes
+ProtectHome=yes
+# The daemon holds nothing open and writes nothing; the journal keeps its output.
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hp-fan-quiet
+
+[Install]
+WantedBy=multi-user.target
