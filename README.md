@@ -108,8 +108,11 @@ Two parts, and they are independent:
 
 | part | what it is | needed for |
 |---|---|---|
-| `hp_wmi_fan` | a small read-only kernel module that reads HP's WMI sensor block: the fan tachometer and two temperature sensors | seeing the fan speed at all; the module also keeps that interface in use, which holds the target where it stands |
-| `hp-fan-quiet` | a daemon that queries the drive's link on a timer | actually lowering the pinned target |
+| `hp_wmi_fan` | a small read-only kernel module that reads HP's WMI sensor block: the fan tachometer and two temperature sensors | seeing the fan speed at all: the daemon uses it to bring the fan down quickly at boot and to know when to stand aside. Reading these sensors changes nothing about the fan |
+| `hp-fan-quiet` | a daemon that queries the drive's link on a timer | actually lowering the fan's pinned RPM target |
+
+The daemon is what brings the fan down; the module is only what lets it see what
+it is doing.
 
 You can run `hp-fan-quiet` without the module — it just cannot see the fan, so
 it polls at a fixed rate instead of quickly at first and then slowly.

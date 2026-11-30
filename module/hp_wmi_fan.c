@@ -36,9 +36,11 @@
  *   1. Read access to HP's sensor block. This is the only tachometer these
  *      machines offer, so it is how hp-fan-quiet can react to what the fan is
  *      actually doing, and how a person can confirm the fix is working.
- *   2. Periodic reads of that block. Keeping the sensor interface in use holds
- *      the current target where it is instead of letting it drift back up; it
- *      cannot lower the target on its own.
+ *   2. Periodic reads of that block, so the values in debugfs are always current
+ *      and hp-fan-quiet can sample the fan without asking the firmware each time.
+ *      These reads are inert for the fan: they neither lower the target nor keep
+ *      it from drifting back up. Only the drive-side queries in hp-fan-quiet move
+ *      it.
  *   3. Draining of the firmware's fan event stream into a ring buffer, so the
  *      two-slot event FIFO is emptied rather than left full.
  *
